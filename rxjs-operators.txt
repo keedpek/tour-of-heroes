@@ -1,0 +1,61 @@
+mergeMap параллельно выполняет все внутренние Observable, не отменяя предыдущие.
+of('user1', 'user2').pipe(
+  mergeMap(userId => this.userService.getUser(userId))
+).subscribe(user => console.log(user));
+
+concatMap последовательно выполняет внутренние Observable, ожидая завершения предыдущего(когда нужен точный порядок).
+of('item1', 'item2').pipe(
+  concatMap(item => this.service.addItem(item))
+).subscribe(result => console.log(result));
+
+combineLatest объединяет последние значения из нескольких Observable.
+combineLatest([
+  this.userService.getUser(),
+  this.settingsService.getSettings()
+]).subscribe(([user, settings]) => {
+  console.log('User:', user, 'Settings:', settings);
+});
+
+forkJoin ожидает завершения всех Observable и возвращает массив результатов.
+forkJoin({
+  users: this.userService.getUsers(),
+  posts: this.postService.getPosts(),
+  comments: this.commentService.getComments()
+}).subscribe(data => {
+  console.log('All data loaded:', data);
+});
+
+zip синхронизирует значения из нескольких Observable по индексу.
+zip(
+  this.userService.getUsers(),
+  this.postService.getPosts()
+).subscribe(([users, posts]) => {
+  console.log('Users and posts synchronized:', users, posts);
+});
+
+merge объединяет несколько Observable в один поток.
+merge(
+  this.clickStream$,
+  this.keyboardStream$,
+  this.touchStream$
+).subscribe(event => console.log('Event:', event));
+
+concat последовательно объединяет Observable, ожидая завершения предыдущего.
+concat(
+  this.service.initialize(),
+  this.service.loadData(),
+  this.service.setupUI()
+).subscribe(step => console.log('Step completed:', step));
+
+race выбирает первый Observable, который испустит значение.
+race(
+  this.cacheService.getData(),
+  this.apiService.getData(),
+  timer(5000).pipe(map(() => null)) 
+).subscribe(data => {
+  if (data) {
+    console.log('Data received:', data);
+  } else {
+    console.log('Timeout reached');
+  }
+});
